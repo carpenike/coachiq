@@ -1,6 +1,6 @@
 # Backend Architecture
 
-The CoachIQ backend is a Python 3.12 + FastAPI service that talks to
+The CoachIQ backend is a Python 3.13 + FastAPI service that talks to
 the OEM Firefly MIRA panel over RV-C / J1939 CAN. Architecturally it
 plays the same role as a smart wall-switch or HMI: it emits well-formed
 CAN frames; the OEM controller decides whether to act on them.

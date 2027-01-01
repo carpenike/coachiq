@@ -24,6 +24,7 @@ from backend.api.routers.mcp_oauth import router as mcp_oauth_router_obj
 from backend.core.config import McpSettings, ServerSettings, Settings
 from backend.core.dependencies import get_entity_state_repository
 from backend.core.exception_handlers import register_exception_handlers
+from backend.core.http_navigation import iter_registered_routes
 from backend.core.performance import PerformanceMonitor
 from backend.middleware.auth import AuthenticationMiddleware
 from backend.middleware.csrf_protection import CSRFProtectionMiddleware
@@ -359,7 +360,7 @@ def _route_exclusion_reason(route: Route) -> str | None:
     if path in ("/api/events", "/api/logs/stream"):
         return "infinite-stream"
 
-    if isinstance(route, APIRoute):
+    if isinstance(getattr(route, "original_route", route), APIRoute):
         required_query_params = [
             field.name for field in route.dependant.query_params if _requires_value(field)
         ]
@@ -375,8 +376,9 @@ def _parameterless_get_paths(app: FastAPI) -> tuple[list[str], list[str]]:
     """Enumerate covered and excluded GET routes from the live app route table."""
     covered: list[str] = []
     excluded: list[str] = []
-    for route in app.routes:
-        if not isinstance(route, Route):
+    for route in iter_registered_routes(app):
+        # Newer FastAPI wraps each included route in a context object.
+        if not isinstance(getattr(route, "original_route", route), Route):
             continue
 
         reason = _route_exclusion_reason(route)

@@ -66,13 +66,10 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
-        python = pkgs.python312.override {
-          packageOverrides = pyFinal: pyPrev: {
-            "paho-mqtt" = pyPrev."paho-mqtt".overridePythonAttrs (oldAttrs: {
-              doCheck = false;
-            });
-          };
-        };
+        # Use the nixpkgs interpreter as is. Overriding a Python package here
+        # changes the hash of everything that depends on it, so those packages
+        # (and their test suites) get rebuilt instead of coming from the cache.
+        python = pkgs.python313;
         pythonPackages = python.pkgs;
         nodejs = pkgs.nodejs_22;
 

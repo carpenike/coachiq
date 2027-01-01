@@ -9,6 +9,7 @@ import pytest
 from fastapi.openapi.utils import get_openapi
 from fastapi.testclient import TestClient
 
+from backend.core.http_navigation import iter_registered_routes
 from backend.main import create_app
 
 
@@ -50,7 +51,7 @@ def test_domain_api_route_structure():
     app = create_app()
 
     routes = []
-    for route in app.routes:
+    for route in iter_registered_routes(app):
         if hasattr(route, "path"):
             routes.append(route.path)
 
@@ -169,7 +170,7 @@ class TestContractBaseline:
         app = create_app()
 
         api_routes = []
-        for route in app.routes:
+        for route in iter_registered_routes(app):
             if hasattr(route, "path") and route.path.startswith("/api/"):
                 api_routes.append(route.path)
 
@@ -182,7 +183,7 @@ class TestContractBaseline:
         app = create_app()
 
         ws_routes = []
-        for route in app.routes:
+        for route in iter_registered_routes(app):
             if hasattr(route, "path") and route.path.startswith("/ws"):
                 ws_routes.append(route.path)
 
@@ -195,7 +196,7 @@ class TestContractBaseline:
 
         domain_routes = [
             route.path
-            for route in app.routes
+            for route in iter_registered_routes(app)
             if hasattr(route, "path") and "/api/v1/" in route.path
         ]
 
