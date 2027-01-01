@@ -20,7 +20,7 @@ The project includes a Nix flake that provides a fully configured development en
 
 2. This provides:
 
-   - Python 3.12 with all project dependencies
+   - Python 3.13 with all project dependencies
    - Node.js for the frontend
    - Poetry for Python package management
    - All necessary development tools (ruff, pyright, pytest, can-utils on Linux)

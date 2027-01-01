@@ -42,7 +42,7 @@ chooses whether to act on them. Consequences for how you write code and specs:
   guardrail paths, strict types, proper auth/CSRF, no bus flooding. Don't
   propose mutation testing, 100% MC/DC coverage, or formal methods.
 
-**Deployment shape:** Python 3.12 backend run under Poetry; React SPA built
+**Deployment shape:** Python 3.13 backend run under Poetry; React SPA built
 with Vite and served by the **FastAPI backend** from `COACHIQ_STATIC_DIR` when
 the built `index.html` is present. **Caddy** terminates TLS and acts as a
 single pass-through reverse proxy to FastAPI for the SPA, REST API, the SSE

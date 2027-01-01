@@ -57,7 +57,7 @@ class TestPassiveDiscovery:
 
         service = make_service()
         service.process_can_message(frame(0x0DFFAD4F))  # ATS_AC_STATUS_1 from the ATS
-        topology = asyncio.get_event_loop().run_until_complete(service.get_network_topology())
+        topology = asyncio.run(service.get_network_topology())
         devices = [d for group in topology["devices"].values() for d in group]
         ats = next(d for d in devices if d["source_address"] == 0x4F)
         assert ats["friendly_name"] == "Transfer Switch (ATS)"

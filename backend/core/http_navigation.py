@@ -1,6 +1,8 @@
 """HTTP navigation helpers shared by middleware and route fallback code."""
 
+import importlib
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
@@ -17,6 +19,20 @@ def accepts_html(request: Any) -> bool:
         part.split(";", maxsplit=1)[0].strip().lower() for part in accept_header.split(",")
     ]
     return "text/html" in accepted_types
+
+
+def iter_registered_routes(app: Any) -> Iterable[Any]:
+    """Return every route on the app, including routes from included routers.
+
+    Older FastAPI releases copy an included router's routes into ``app.routes``.
+    Newer ones keep a single wrapper entry there, which has no ``path`` or
+    ``name``, and expose the real routes through ``iter_route_contexts``.
+    """
+    routes = getattr(app, "routes", ())
+    iter_route_contexts = getattr(
+        importlib.import_module("fastapi.routing"), "iter_route_contexts", None
+    )
+    return routes if iter_route_contexts is None else iter_route_contexts(routes)
 
 
 def route_family(path: str) -> str | None:

@@ -310,7 +310,7 @@ The project includes an optional Nix flake providing:
 ### Nix Benefits (if used)
 
 - **Cross-platform consistency**: Same environment on macOS and Linux
-- **No Python version conflicts**: Uses Python 3.12
+- **No Python version conflicts**: Uses Python 3.13
 - **Automatic library path configuration**: Poetry works seamlessly
 - **Built-in development tools**: pyright, ruff, nodejs included
 

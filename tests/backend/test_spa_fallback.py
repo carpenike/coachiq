@@ -7,7 +7,11 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.core.http_navigation import is_hashed_spa_javascript_path, safe_spa_file_path
+from backend.core.http_navigation import (
+    is_hashed_spa_javascript_path,
+    iter_registered_routes,
+    safe_spa_file_path,
+)
 from backend.main import _SPA_FALLBACK_ROUTE_NAME, app, configure_spa_fallback, create_app
 
 
@@ -61,7 +65,7 @@ def test_spa_fallback_not_mounted_when_dist_is_absent(tmp_path) -> None:
     mounted = configure_spa_fallback(test_app, SimpleNamespace(static_dir=str(tmp_path)))
 
     assert mounted is False
-    assert all(route.name != _SPA_FALLBACK_ROUTE_NAME for route in test_app.routes)
+    assert all(route.name != _SPA_FALLBACK_ROUTE_NAME for route in iter_registered_routes(test_app))
 
 
 def test_spa_fallback_serves_browser_deeplink(spa_client: TestClient) -> None:

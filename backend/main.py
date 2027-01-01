@@ -29,6 +29,7 @@ from backend.core.config import Settings, get_settings, is_real_secret, resolve_
 from backend.core.http_navigation import (
     accepts_html,
     is_hashed_spa_javascript_path,
+    iter_registered_routes,
     route_family,
     safe_spa_file_path,
 )
@@ -97,10 +98,10 @@ def _spa_file_response(path: Path) -> FileResponse:
 def _derive_reserved_route_families(app: FastAPI) -> frozenset[str]:
     """Derive non-SPA root families from routes already registered on the app."""
     families: set[str] = set()
-    for route in getattr(app, "routes", ()):
+    for route in iter_registered_routes(app):
         if getattr(route, "name", None) == _SPA_FALLBACK_ROUTE_NAME:
             continue
-        family = route_family(getattr(route, "path", ""))
+        family = route_family(getattr(route, "path", None) or "")
         if family:
             families.add(family)
     return frozenset(families)
@@ -119,7 +120,7 @@ def configure_spa_fallback(app: FastAPI, settings: Settings | None = None) -> bo
 
     if any(
         getattr(route, "name", None) == _SPA_FALLBACK_ROUTE_NAME
-        for route in getattr(app, "routes", ())
+        for route in iter_registered_routes(app)
     ):
         logger.info("SPA fallback already mounted from %s", spa_dir)
         return True
